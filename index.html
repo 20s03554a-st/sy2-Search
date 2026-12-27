@@ -3,230 +3,192 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f7fb">
+<meta name="description" content="sy2 Search - シンプルな検索ページ">
 <title>sy2 Search</title>
-<meta name="theme-color" content="#ffffff">
 
 <style>
 :root {
-  --bg: #fff;
-  --text: #202124;
-  --muted: #70757a;
-  --border: #dfe1e5;
-  --field: #fff;
-  --button: #f8f9fa;
-  --hover: #f1f3f4;
+  --bg:#f5f7fb;
+  --panel:#ffffff;
+  --text:#202938;
+  --muted:#718096;
+  --border:#e2e8f0;
+  --accent:#3978d4;
+  --accent-hover:#2864ba;
+  --soft:#edf3fc;
 }
 
 [data-theme="dark"] {
-  --bg: #202124;
-  --text: #e8eaed;
-  --muted: #bdc1c6;
-  --border: #5f6368;
-  --field: #303134;
-  --button: #303134;
-  --hover: #3c4043;
+  --bg:#151922;
+  --panel:#202735;
+  --text:#edf2f7;
+  --muted:#a0aec0;
+  --border:#354052;
+  --accent:#72a7f5;
+  --accent-hover:#91b8f7;
+  --soft:#29374c;
 }
 
-* { box-sizing: border-box; }
+* {box-sizing:border-box}
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, "Noto Sans JP", sans-serif;
-  min-height: 100vh;
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,"Noto Sans JP",sans-serif;
+  transition:background .2s,color .2s;
 }
 
 header {
-  display: flex;
-  justify-content: flex-end;
-  padding: 15px 25px;
+  height:70px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 30px;
 }
 
-button { cursor: pointer; }
+.brand {
+  font-size:21px;
+  font-weight:700;
+  letter-spacing:-1px;
+}
+
+.brand span {color:var(--accent)}
 
 .theme {
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text);
-  font-size: 22px;
+  width:42px;
+  height:42px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--panel);
+  color:var(--text);
+  font-size:19px;
+  cursor:pointer;
 }
 
-.theme:hover { background: var(--hover); }
-
 main {
-  width: min(650px, 90%);
-  margin: auto;
-  padding-top: clamp(75px, 16vh, 145px);
-  text-align: center;
+  width:min(680px,90%);
+  margin:0 auto;
+  padding-top:clamp(90px,17vh,160px);
+}
+
+.hero {
+  text-align:center;
+  margin-bottom:42px;
 }
 
 .logo {
-  font-size: 65px;
-  font-weight: 600;
-  letter-spacing: -3px;
-  margin-bottom: 35px;
+  font-size:clamp(48px,9vw,76px);
+  font-weight:800;
+  letter-spacing:-4px;
+  margin:0;
 }
 
-.logo .s { color: #4285f4; }
-.logo .e { color: #ea4335; }
-.logo .a { color: #fbbc05; }
-.logo .r { color: #4285f4; }
-.logo .c { color: #34a853; }
-.logo .h { color: #ea4335; }
+.logo span {color:var(--accent)}
 
-.search {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--border);
-  border-radius: 30px;
-  padding: 0 18px;
-  height: 53px;
-  background: var(--field);
-  gap: 12px;
+.subtitle {
+  color:var(--muted);
+  font-size:14px;
+  margin-top:12px;
 }
 
-.search:hover,
-.search:focus-within {
-  box-shadow: 0 1px 6px rgba(0,0,0,.2);
-  border-color: transparent;
+.search-box {
+  display:flex;
+  align-items:center;
+  height:60px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:6px 7px 6px 19px;
+  gap:12px;
+  transition:.2s;
 }
 
-.search-icon {
-  color: var(--muted);
-  font-size: 21px;
+.search-box:focus-within {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent);
 }
 
-input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: 16px;
+.search-box input {
+  flex:1;
+  min-width:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--text);
+  font-size:16px;
 }
 
-input::placeholder { color: var(--muted); }
+.search-box input::placeholder {color:var(--muted)}
 
-.buttons {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 28px;
+.search-button {
+  height:44px;
+  padding:0 23px;
+  border:0;
+  border-radius:10px;
+  background:var(--accent);
+  color:white;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
 }
 
-.action {
-  background: var(--button);
-  color: var(--text);
-  border: 1px solid transparent;
-  border-radius: 5px;
-  padding: 11px 19px;
-  font-size: 14px;
-}
+.search-button:hover {background:var(--accent-hover)}
 
-.action:hover { border-color: var(--border); }
-
-.description {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 30px;
+.shortcut {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:17px;
 }
 
 .history {
-  text-align: left;
-  margin-top: 45px;
-  display: none;
+  margin-top:55px;
+  display:none;
 }
 
-.history-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--muted);
-  font-size: 14px;
+.history-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+
+.history-header h2 {
+  font-size:14px;
+  font-weight:600;
+  margin:0;
+}
+
+.clear-button {
+  border:0;
+  background:transparent;
+  color:var(--accent);
+  font-size:12px;
+  cursor:pointer;
 }
 
 .history-list {
-  list-style: none;
-  padding: 0;
+  padding:0;
+  margin:0;
+  list-style:none;
 }
 
 .history-list li {
-  display: flex;
-  align-items: center;
-  padding: 9px;
-  border-bottom: 1px solid var(--border);
+  display:flex;
+  align-items:center;
+  padding:13px 15px;
+  margin-bottom:7px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--panel);
+  gap:10px;
 }
 
-.history-list button {
-  background: none;
-  border: 0;
-  color: var(--text);
-  font-size: 14px;
-}
-
-.history-list .term {
-  flex: 1;
-  text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.clear-history { color: #4285f4 !important; }
-
-footer {
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  text-align: center;
-  padding: 15px;
-  color: var(--muted);
-  font-size: 12px;
-  border-top: 1px solid var(--border);
-  background: var(--bg);
-}
-
-@media(max-width: 500px) {
-  .logo { font-size: 52px; }
-  .buttons { gap: 7px; }
-  .action { padding: 10px 12px; }
-}
-</style>
-</head>
-
-<body>
-
-<header>
-<button class="theme" id="theme" title="テーマ切り替え">☾</button>
-</header>
-
-<main>
-
-<h1 class="logo">
-<span>sy2</span>
-<span class="s">S</span><span class="e">e</span><span class="a">a</span><span class="r">r</span><span class="c">c</span><span class="h">h</span>
-</h1>
-
-<form id="form" class="search">
-<span class="search-icon">⌕</span>
-<input id="query" type="search" placeholder="Googleで検索..." autocomplete="off">
-</form>
-
-<div class="buttons">
-<button class="action" id="searchButton">Google検索</button>
-<button class="action" id="luckyButton">アイム・フィーリング・ラッキー</button>
-</div>
-
-<p class="description">
-検索するとGoogleの検索結果に移動します。
-</p>
-
-<section class="history" id="history">
-<div class="history-title">
-<span>最近の検索</span>
-<button class="clear-history" id="clearHistory">履歴を消去
+.history-term {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow
