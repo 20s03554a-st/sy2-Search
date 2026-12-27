@@ -1,50 +1,232 @@
-\<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>sy2 Search</title>
+<meta name="theme-color" content="#ffffff">
 
-\<html lang="ja"> \<head> \<meta charset="UTF-8"> \<meta name="viewport" content="width=device-width, initial-scale=1.0"> \<title>sy2 Search\</title> \<meta name="theme-color" content="#ffffff">
+<style>
+:root {
+  --bg: #fff;
+  --text: #202124;
+  --muted: #70757a;
+  --border: #dfe1e5;
+  --field: #fff;
+  --button: #f8f9fa;
+  --hover: #f1f3f4;
+}
 
-\<style> \:root {   --bg:#fff;   --text:#202124;   --muted:#70757a;   --border:#dfe1e5;   --field:#fff;   --button:#f8f9fa;   --hover:#f1f3f4; }  [data-theme="dark"] {   --bg:#202124;   --text:#e8eaed;   --muted:#bdc1c6;   --border:#5f6368;   --field:#303134;   --button:#303134;   --hover:#3c4043; }  \* {box-sizing\:border-box;}  body {   margin:0;   background\:var(--bg);   color\:var(--text);   font-family\:Arial,"Noto Sans JP",sans-serif;   min-height:100vh;   transition:.2s; }  header {   display\:flex;   justify-content\:flex-end;   padding:15px 25px; }  button {cursor\:pointer;}  .theme {   width:42px;   height:42px;   border:0;   border-radius:50%;   background\:transparent;   color\:var(--text);   font-size:22px; }  .theme\:hover {background\:var(--hover);}  main {   width\:min(650px,90%);   margin:0 auto;   padding-top\:clamp(75px,16vh,145px);   text-align\:center; }  .logo {   font-size:65px;   font-weight:600;   letter-spacing:-3px;   margin-bottom:35px; }  .logo span\:nth-child(2) {color:#4285f4;} .logo span\:nth-child(3) {color:#ea4335;} .logo span\:nth-child(4) {color:#fbbc05;} .logo span\:nth-child(5) {color:#4285f4;} .logo span\:nth-child(6) {color:#34a853;} .logo span\:nth-child(7) {color:#ea4335;}  .search {   display\:flex;   align-items\:center;   border:1px solid var(--border);   border-radius:30px;   padding:0 18px;   height:53px;   background\:var(--field);   gap:12px; }  .search\:hover, .search\:focus-within {   box-shadow:0 1px 6px rgba(0,0,0,.2);   border-color\:transparent; }  .search-icon {   color\:var(--muted);   font-size:21px; }  input {   flex:1;   min-width:0;   border:0;   outline:0;   background\:transparent;   color\:var(--text);   font-size:16px; }  input::placeholder {color\:var(--muted);}  .buttons {   display\:flex;   justify-content\:center;   gap:12px;   margin-top:28px; }  .action {   background\:var(--button);   color\:var(--text);   border:1px solid transparent;   border-radius:5px;   padding:11px 19px;   font-size:14px; }  .action\:hover {   border-color\:var(--border); }  .description {   color\:var(--muted);   font-size:12px;   margin-top:30px; }  .history {   text-align\:left;   margin-top:45px;   display\:none; }  .history-title {   display\:flex;   justify-content\:space-between;   align-items\:center;   color\:var(--muted);   font-size:14px; }  .history-list {   list-style\:none;   padding:0; }  .history-list li {   display\:flex;   align-items\:center;   padding:9px;   border-bottom:1px solid var(--border); }  .history-list button {   background\:none;   border:0;   color\:var(--text);   font-size:14px; }  .history-list .term {   flex:1;   text-align\:left;   overflow\:hidden;   text-overflow\:ellipsis;   white-space\:nowrap; }  .clear-history {   color:#4285f4 !important; }  footer {   position\:fixed;   bottom:0;   width:100%;   text-align\:center;   padding:15px;   color\:var(--muted);   font-size:12px;   border-top:1px solid var(--border);   background\:var(--bg); }  @media(max-width:500px) {   .logo {font-size:52px;}   .buttons {gap:7px;}   .action {padding:10px 12px;} } \</style>
+[data-theme="dark"] {
+  --bg: #202124;
+  --text: #e8eaed;
+  --muted: #bdc1c6;
+  --border: #5f6368;
+  --field: #303134;
+  --button: #303134;
+  --hover: #3c4043;
+}
 
-\</head>
+* { box-sizing: border-box; }
 
-\<body>
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, "Noto Sans JP", sans-serif;
+  min-height: 100vh;
+}
 
-\<header>
-\<button class="theme" id="theme" title="テーマ切り替え">☾\</button>
-\</header>
+header {
+  display: flex;
+  justify-content: flex-end;
+  padding: 15px 25px;
+}
 
-\<main>
+button { cursor: pointer; }
 
-\<h1 class="logo">
-\<span style="color\:var(--text)">sy2\</span>
-\<span>S\</span>\<span>e\</span>\<span>a\</span>\<span>r\</span>\<span>c\</span>\<span>h\</span>
-\</h1>
+.theme {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  font-size: 22px;
+}
 
-\<form id="form" class="search">
-\<span class="search-icon">⌕\</span>
-\<input id="query" type="search" placeholder="Googleで検索..." autocomplete="off">
-\</form>
+.theme:hover { background: var(--hover); }
 
-\<div class="buttons">
-\<button class="action" id="searchButton">Google検索\</button>
-\<button class="action" id="luckyButton">I'm Feeling Lucky\</button>
-\</div>
+main {
+  width: min(650px, 90%);
+  margin: auto;
+  padding-top: clamp(75px, 16vh, 145px);
+  text-align: center;
+}
 
-\<p class="description">
-検索するとGoogleの検索結果に移動するよ。
-\</p>
+.logo {
+  font-size: 65px;
+  font-weight: 600;
+  letter-spacing: -3px;
+  margin-bottom: 35px;
+}
 
-\<section class="history" id="history">
-\<div class="history-title">
-\<span>最近の検索\</span>
-\<button class="clear-history" id="clearHistory">履歴を消去\</button>
-\</div>
-\<ul class="history-list" id="historyList">\</ul>
-\</section>
+.logo .s { color: #4285f4; }
+.logo .e { color: #ea4335; }
+.logo .a { color: #fbbc05; }
+.logo .r { color: #4285f4; }
+.logo .c { color: #34a853; }
+.logo .h { color: #ea4335; }
 
-\</main>
+.search {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 0 18px;
+  height: 53px;
+  background: var(--field);
+  gap: 12px;
+}
 
-\<footer> sy2 Search · Powered by Google Search \</footer>
+.search:hover,
+.search:focus-within {
+  box-shadow: 0 1px 6px rgba(0,0,0,.2);
+  border-color: transparent;
+}
 
-\<script> const input = document.getElementById("query"); const HISTORY_KEY = "sy2-search-history"; const THEME_KEY = "sy2-search-theme";  function getHistory() {   try {     const data = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");     return Array.isArray(data) ? data.filter(x => typeof x === "string") : [];   } catch {     return [];   } }  function saveHistory(data) {   try {     localStorage.setItem(HISTORY_KEY, JSON.stringify(data.slice(0,8)));   } catch {}   renderHistory(); }  function search(term, lucky=false) {   term = term.trim();   if (!term) {     input.focus();     return;   }    saveHistory([term, ...getHistory().filter(x => x !== term)]);    const base = lucky     ? "[https://www.google.com/search?btnI=1&q=](https://www.google.com/search?btnI=1\&q=)"     : "[https://www.google.com/search?q=](https://www.google.com/search?q=)";    location.href = base + encodeURIComponent(term); }  function renderHistory() {   const list = document.getElementById("historyList");   const section = document.getElementById("history");   const items = getHistory();    section.style.display = items.length ? "block" : "none";   list.replaceChildren();    items.forEach(term => {     const li = document.createElement("li");      const btn = document.createElement("button");     btn.className = "term";     btn.textContent = "↻ " + term;     btn.onclick = () => search(term);      const remove = document.createElement("button");     remove.textContent = "×";     remove.setAttribute("aria-label", "履歴を削除");     remove.onclick = () => {       saveHistory(getHistory().filter(x => x !== term));     };      li.append(btn,remove);     list.appendChild(li);   }); }  document.getElementById("form").addEventListener("submit", e => {   e.preventDefault();   search(input.value); });  document.getElementById("searchButton").onclick = () => {   search(input.value); };  document.getElementById("luckyButton").onclick = () => {   search(input.value,true); };  document.getElementById("clearHistory").onclick = () => {   saveHistory([]); };  function setTheme(theme) {   document.documentElement.dataset.theme = theme;   document.getElementById("theme").textContent =     theme === "dark" ? "☀" : "☾";    document.querySelector('meta[name="theme-color"]').content =     theme === "dark" ? "#202124" : "#ffffff";    try {     localStorage.setItem(THEME_KEY,theme);   } catch {} }  let savedTheme = "light";  try {   savedTheme = localStorage.getItem(THEME_KEY) || "light"; } catch {}  setTheme(savedTheme === "dark" ? "dark" : "light");  document.getElementById("theme").onclick = () => {   const current = document.documentElement.dataset.theme;   setTheme(current === "dark" ? "light" : "dark"); };  renderHistory(); \</script>
+.search-icon {
+  color: var(--muted);
+  font-size: 21px;
+}
 
-\</body> \</html>
+input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+}
+
+input::placeholder { color: var(--muted); }
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.action {
+  background: var(--button);
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 11px 19px;
+  font-size: 14px;
+}
+
+.action:hover { border-color: var(--border); }
+
+.description {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 30px;
+}
+
+.history {
+  text-align: left;
+  margin-top: 45px;
+  display: none;
+}
+
+.history-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.history-list {
+  list-style: none;
+  padding: 0;
+}
+
+.history-list li {
+  display: flex;
+  align-items: center;
+  padding: 9px;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-list button {
+  background: none;
+  border: 0;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.history-list .term {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clear-history { color: #4285f4 !important; }
+
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+  padding: 15px;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+@media(max-width: 500px) {
+  .logo { font-size: 52px; }
+  .buttons { gap: 7px; }
+  .action { padding: 10px 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<button class="theme" id="theme" title="テーマ切り替え">☾</button>
+</header>
+
+<main>
+
+<h1 class="logo">
+<span>sy2</span>
+<span class="s">S</span><span class="e">e</span><span class="a">a</span><span class="r">r</span><span class="c">c</span><span class="h">h</span>
+</h1>
+
+<form id="form" class="search">
+<span class="search-icon">⌕</span>
+<input id="query" type="search" placeholder="Googleで検索..." autocomplete="off">
+</form>
+
+<div class="buttons">
+<button class="action" id="searchButton">Google検索</button>
+<button class="action" id="luckyButton">アイム・フィーリング・ラッキー</button>
+</div>
+
+<p class="description">
+検索するとGoogleの検索結果に移動します。
+</p>
+
+<section class="history" id="history">
+<div class="history-title">
+<span>最近の検索</span>
+<button class="clear-history" id="clearHistory">履歴を消去
