@@ -30,7 +30,9 @@
   --soft:#29374c;
 }
 
-* {box-sizing:border-box}
+* {
+  box-sizing:border-box;
+}
 
 body {
   margin:0;
@@ -55,7 +57,10 @@ header {
   letter-spacing:-1px;
 }
 
-.brand span {color:var(--accent)}
+.brand span,
+.logo span {
+  color:var(--accent);
+}
 
 .theme {
   width:42px;
@@ -86,8 +91,6 @@ main {
   margin:0;
 }
 
-.logo span {color:var(--accent)}
-
 .subtitle {
   color:var(--muted);
   font-size:14px;
@@ -97,7 +100,7 @@ main {
 .search-box {
   display:flex;
   align-items:center;
-  height:60px;
+  min-height:60px;
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:15px;
@@ -108,7 +111,7 @@ main {
 
 .search-box:focus-within {
   border-color:var(--accent);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent);
+  box-shadow:0 0 0 3px rgba(57,120,212,.15);
 }
 
 .search-box input {
@@ -121,10 +124,12 @@ main {
   font-size:16px;
 }
 
-.search-box input::placeholder {color:var(--muted)}
+.search-box input::placeholder {
+  color:var(--muted);
+}
 
 .search-button {
-  height:44px;
+  min-height:44px;
   padding:0 23px;
   border:0;
   border-radius:10px;
@@ -135,7 +140,9 @@ main {
   cursor:pointer;
 }
 
-.search-button:hover {background:var(--accent-hover)}
+.search-button:hover {
+  background:var(--accent-hover);
+}
 
 .shortcut {
   text-align:center;
@@ -191,4 +198,201 @@ main {
   flex:1;
   min-width:0;
   overflow:hidden;
-  text-overflow
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--text);
+  background:transparent;
+  border:0;
+  text-align:left;
+  font-size:14px;
+  cursor:pointer;
+}
+
+.history-term:hover {
+  color:var(--accent);
+}
+
+.delete-history {
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-size:17px;
+  cursor:pointer;
+  padding:3px 7px;
+}
+
+.delete-history:hover {
+  color:#e05252;
+}
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:55px 15px 25px;
+}
+
+@media(max-width:500px) {
+  header {
+    padding:0 18px;
+  }
+
+  main {
+    padding-top:100px;
+  }
+
+  .search-box {
+    gap:6px;
+    padding-left:13px;
+  }
+
+  .search-button {
+    padding:0 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="brand">sy2 <span>Search</span></div>
+  <button class="theme" id="themeButton" aria-label="テーマ切り替え">☾</button>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 class="logo">sy2 <span>Search</span></h1>
+    <p class="subtitle">シンプルに、すばやく検索。</p>
+  </section>
+
+  <form class="search-box" id="searchForm">
+    <input
+      type="search"
+      id="searchInput"
+      placeholder="検索キーワードを入力..."
+      autocomplete="off"
+      aria-label="検索キーワード"
+      required
+    >
+    <button class="search-button" type="submit">検索</button>
+  </form>
+
+  <div class="shortcut">Enterキーでも検索できるよ</div>
+
+  <section class="history" id="historySection">
+    <div class="history-header">
+      <h2>最近の検索</h2>
+      <button class="clear-button" id="clearHistory">すべて削除</button>
+    </div>
+    <ul class="history-list" id="historyList"></ul>
+  </section>
+</main>
+
+<footer>
+  sy2 Search
+</footer>
+
+<script>
+const input = document.getElementById("searchInput");
+const form = document.getElementById("searchForm");
+const historySection = document.getElementById("historySection");
+const historyList = document.getElementById("historyList");
+const themeButton = document.getElementById("themeButton");
+
+const HISTORY_KEY = "sy2-search-history";
+const THEME_KEY = "sy2-search-theme";
+
+function getHistory() {
+  try {
+    const data = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    return Array.isArray(data) ? data.filter(item => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(items) {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 8)));
+}
+
+function addHistory(term) {
+  let items = getHistory();
+  items = items.filter(item => item !== term);
+  items.unshift(term);
+  saveHistory(items);
+  renderHistory();
+}
+
+function renderHistory() {
+  const items = getHistory();
+  historyList.replaceChildren();
+
+  historySection.style.display = items.length ? "block" : "none";
+
+  items.forEach(term => {
+    const li = document.createElement("li");
+
+    const button = document.createElement("button");
+    button.className = "history-term";
+    button.type = "button";
+    button.textContent = term;
+    button.title = term;
+
+    button.addEventListener("click", () => {
+      input.value = term;
+      form.requestSubmit();
+    });
+
+    const remove = document.createElement("button");
+    remove.className = "delete-history";
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", term + "を削除");
+
+    remove.addEventListener("click", () => {
+      saveHistory(getHistory().filter(item => item !== term));
+      renderHistory();
+    });
+
+    li.append(button, remove);
+    historyList.appendChild(li);
+  });
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const term = input.value.trim();
+  if (!term) return;
+
+  addHistory(term);
+
+  const url = "https://www.google.com/search?q=" + encodeURIComponent(term);
+  window.location.href = url;
+});
+
+document.getElementById("clearHistory").addEventListener("click", () => {
+  if (confirm("検索履歴をすべて削除する？")) {
+    localStorage.removeItem(HISTORY_KEY);
+    renderHistory();
+  }
+});
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeButton.textContent = theme === "dark" ? "☀" : "☾";
+  localStorage.setItem(THEME_KEY, theme);
+}
+
+themeButton.addEventListener("click", () => {
+  const current = document.documentElement.dataset.theme || "light";
+  setTheme(current === "dark" ? "light" : "dark");
+});
+
+const savedTheme = localStorage.getItem(THEME_KEY);
+setTheme(savedTheme === "dark" ? "dark" : "light");
+
+renderHistory();
+</script>
+</body>
+</html>
