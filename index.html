@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f5f7fb">
-<meta name="description" content="sy2 Search - シンプルな検索ページ">
+<meta name="description" content="sy2 Search - オリジナル検索ページ">
 <title>sy2 Search</title>
 
 <style>
@@ -15,7 +15,6 @@
   --muted:#718096;
   --border:#e2e8f0;
   --accent:#3978d4;
-  --accent-hover:#2864ba;
   --soft:#edf3fc;
 }
 
@@ -25,14 +24,10 @@
   --text:#edf2f7;
   --muted:#a0aec0;
   --border:#354052;
-  --accent:#72a7f5;
-  --accent-hover:#91b8f7;
   --soft:#29374c;
 }
 
-* {
-  box-sizing:border-box;
-}
+* {box-sizing:border-box}
 
 body {
   margin:0;
@@ -40,7 +35,14 @@ body {
   background:var(--bg);
   color:var(--text);
   font-family:Arial,"Noto Sans JP",sans-serif;
-  transition:background .2s,color .2s;
+  transition:background .25s,color .25s;
+}
+
+body.no-animation *,
+body.no-animation *::before,
+body.no-animation *::after {
+  animation:none !important;
+  transition:none !important;
 }
 
 header {
@@ -53,39 +55,43 @@ header {
 
 .brand {
   font-size:21px;
-  font-weight:700;
+  font-weight:800;
   letter-spacing:-1px;
 }
 
-.brand span,
-.logo span {
-  color:var(--accent);
+.brand span,.logo span {color:var(--accent)}
+
+.header-right {
+  display:flex;
+  align-items:center;
+  gap:10px;
 }
 
-.theme {
+.theme,.settings-button {
   width:42px;
   height:42px;
   border:1px solid var(--border);
   border-radius:12px;
   background:var(--panel);
   color:var(--text);
-  font-size:19px;
+  font-size:18px;
   cursor:pointer;
 }
 
 main {
-  width:min(680px,90%);
+  width:min(720px,92%);
   margin:0 auto;
-  padding-top:clamp(90px,17vh,160px);
+  padding-top:clamp(65px,12vh,120px);
 }
 
 .hero {
   text-align:center;
-  margin-bottom:42px;
+  margin-bottom:35px;
+  animation:appear .6s ease;
 }
 
 .logo {
-  font-size:clamp(48px,9vw,76px);
+  font-size:clamp(45px,9vw,76px);
   font-weight:800;
   letter-spacing:-4px;
   margin:0;
@@ -97,6 +103,13 @@ main {
   margin-top:12px;
 }
 
+.clock {
+  color:var(--muted);
+  font-size:13px;
+  text-align:center;
+  margin-bottom:24px;
+}
+
 .search-box {
   display:flex;
   align-items:center;
@@ -104,8 +117,8 @@ main {
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:15px;
-  padding:6px 7px 6px 19px;
-  gap:12px;
+  padding:6px 7px 6px 18px;
+  gap:10px;
   transition:.2s;
 }
 
@@ -124,57 +137,58 @@ main {
   font-size:16px;
 }
 
-.search-box input::placeholder {
-  color:var(--muted);
-}
-
 .search-button {
-  min-height:44px;
-  padding:0 23px;
+  height:44px;
+  padding:0 22px;
   border:0;
   border-radius:10px;
   background:var(--accent);
   color:white;
-  font-size:14px;
   font-weight:600;
   cursor:pointer;
 }
 
-.search-button:hover {
-  background:var(--accent-hover);
+.search-button:hover {filter:brightness(.9)}
+
+.options {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:15px;
+}
+
+select,input[type="color"] {
+  width:100%;
+  min-height:40px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:8px;
+  background:var(--panel);
+  color:var(--text);
 }
 
 .shortcut {
   text-align:center;
   color:var(--muted);
   font-size:12px;
-  margin-top:17px;
+  margin-top:15px;
+}
+
+.panel {
+  margin-top:35px;
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--panel);
+}
+
+.panel h2 {
+  font-size:15px;
+  margin:0 0 15px;
 }
 
 .history {
-  margin-top:55px;
   display:none;
-}
-
-.history-header {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:12px;
-}
-
-.history-header h2 {
-  font-size:14px;
-  font-weight:600;
-  margin:0;
-}
-
-.clear-button {
-  border:0;
-  background:transparent;
-  color:var(--accent);
-  font-size:12px;
-  cursor:pointer;
 }
 
 .history-list {
@@ -186,12 +200,11 @@ main {
 .history-list li {
   display:flex;
   align-items:center;
-  padding:13px 15px;
+  gap:10px;
+  padding:11px;
   margin-bottom:7px;
   border:1px solid var(--border);
-  border-radius:10px;
-  background:var(--panel);
-  gap:10px;
+  border-radius:9px;
 }
 
 .history-term {
@@ -200,202 +213,634 @@ main {
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
-  color:var(--text);
-  background:transparent;
-  border:0;
   text-align:left;
-  font-size:14px;
+  border:0;
+  background:transparent;
+  color:var(--text);
   cursor:pointer;
-}
-
-.history-term:hover {
-  color:var(--accent);
 }
 
 .delete-history {
   border:0;
   background:transparent;
   color:var(--muted);
-  font-size:17px;
+  font-size:18px;
   cursor:pointer;
-  padding:3px 7px;
 }
 
-.delete-history:hover {
-  color:#e05252;
+.settings {
+  display:none;
+  margin-top:20px;
+}
+
+.setting-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin:15px 0;
+  font-size:13px;
+}
+
+.setting-row label {flex:1}
+
+.setting-row input[type="checkbox"] {
+  width:19px;
+  height:19px;
+  accent-color:var(--accent);
+}
+
+.setting-row select {
+  width:48%;
+}
+
+.action-button {
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:9px 12px;
+  background:var(--soft);
+  color:var(--text);
+  cursor:pointer;
+  font-size:12px;
+}
+
+.action-button:hover {border-color:var(--accent)}
+
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:15px;
+}
+
+.description {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+  margin-top:12px;
 }
 
 footer {
   text-align:center;
   color:var(--muted);
   font-size:11px;
+  line-height:1.8;
   padding:55px 15px 25px;
 }
 
+.warning {color:#c78328}
+
+@keyframes appear {
+  from {opacity:0;transform:translateY(12px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
 @media(max-width:500px) {
-  header {
-    padding:0 18px;
-  }
-
-  main {
-    padding-top:100px;
-  }
-
-  .search-box {
-    gap:6px;
-    padding-left:13px;
-  }
-
-  .search-button {
-    padding:0 15px;
-  }
+  header {padding:0 17px}
+  main {padding-top:65px}
+  .options {grid-template-columns:1fr}
+  .search-box {gap:5px;padding-left:12px}
+  .search-button {padding:0 15px}
+  .panel {padding:15px}
 }
 </style>
 </head>
 
 <body>
+
 <header>
   <div class="brand">sy2 <span>Search</span></div>
-  <button class="theme" id="themeButton" aria-label="テーマ切り替え">☾</button>
+  <div class="header-right">
+    <button class="settings-button" id="settingsButton" title="設定">⚙</button>
+    <button class="theme" id="themeButton" title="テーマ変更">☾</button>
+  </div>
 </header>
 
 <main>
-  <section class="hero">
-    <h1 class="logo">sy2 <span>Search</span></h1>
-    <p class="subtitle">シンプルに、すばやく検索。</p>
-  </section>
 
-  <form class="search-box" id="searchForm">
-    <input
-      type="search"
-      id="searchInput"
-      placeholder="検索キーワードを入力..."
-      autocomplete="off"
-      aria-label="検索キーワード"
-      required
-    >
-    <button class="search-button" type="submit">検索</button>
-  </form>
+<section class="hero">
+  <h1 class="logo">sy2 <span>Search</span></h1>
+  <p class="subtitle">シンプルに、すばやく検索。</p>
+</section>
 
-  <div class="shortcut">Enterキーでも検索できるよ</div>
+<div class="clock" id="clock"></div>
 
-  <section class="history" id="historySection">
-    <div class="history-header">
-      <h2>最近の検索</h2>
-      <button class="clear-button" id="clearHistory">すべて削除</button>
-    </div>
-    <ul class="history-list" id="historyList"></ul>
-  </section>
+<form class="search-box" id="searchForm">
+  <input
+    type="search"
+    id="searchInput"
+    placeholder="検索キーワードを入力..."
+    autocomplete="off"
+    list="searchSuggestions"
+    required
+  >
+  <datalist id="searchSuggestions"></datalist>
+  <button class="search-button" type="submit">検索</button>
+</form>
+
+<div class="options">
+  <select id="engine">
+    <option value="google">Google</option>
+    <option value="bing">Bing</option>
+    <option value="ddg">DuckDuckGo</option>
+  </select>
+
+  <select id="searchType">
+    <option value="web">通常検索</option>
+    <option value="image">画像検索</option>
+    <option value="video">動画検索</option>
+    <option value="news">ニュース検索</option>
+    <option value="maps">地図検索</option>
+  </select>
+</div>
+
+<div class="shortcut" id="engineDescription">
+  Googleの検索結果ページを使用するよ。
+</div>
+
+<section class="panel history" id="historySection">
+  <h2>最近の検索</h2>
+  <ul class="history-list" id="historyList"></ul>
+  <div class="actions">
+    <button class="action-button" id="clearHistory">履歴をすべて削除</button>
+    <button class="action-button" id="exportHistory">履歴を保存</button>
+    <button class="action-button" id="importHistory">履歴を読み込み</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+</section>
+
+<section class="panel settings" id="settings">
+  <h2>sy2 Search 設定</h2>
+
+  <div class="setting-row">
+    <label for="accentColor">アクセントカラー</label>
+    <input type="color" id="accentColor" value="#3978d4">
+  </div>
+
+  <div class="setting-row">
+    <label for="background">背景デザイン</label>
+    <select id="background">
+      <option value="normal">通常</option>
+      <option value="blue">淡いブルー</option>
+      <option value="green">淡いグリーン</option>
+      <option value="purple">淡いパープル</option>
+      <option value="gray">グレー</option>
+    </select>
+  </div>
+
+  <div class="setting-row">
+    <label for="safeSearch">セーフサーチ</label>
+    <input type="checkbox" id="safeSearch" checked>
+  </div>
+
+  <div class="setting-row">
+    <label for="confirmSearch">検索前に確認する</label>
+    <input type="checkbox" id="confirmSearch">
+  </div>
+
+  <div class="setting-row">
+    <label for="privateMode">プライベート検索</label>
+    <input type="checkbox" id="privateMode">
+  </div>
+
+  <div class="setting-row">
+    <label for="autoDelete">履歴の自動削除</label>
+    <select id="autoDelete">
+      <option value="0">削除しない</option>
+      <option value="1">1日後</option>
+      <option value="7">7日後</option>
+      <option value="30">30日後</option>
+    </select>
+  </div>
+
+  <div class="setting-row">
+    <label for="animations">アニメーション</label>
+    <input type="checkbox" id="animations" checked>
+  </div>
+
+  <div class="description" id="engineInfo">
+    Googleはウェブ・画像・動画・ニュース・地図検索に対応しているよ。
+  </div>
+
+  <div class="actions">
+    <button class="action-button" id="resetSettings">設定を初期状態に戻す</button>
+  </div>
+</section>
+
 </main>
 
 <footer>
   <div>sy2 Search</div>
-  <div style="margin-top:10px;">
-    Googleのリダイレクトされます。
+  <div class="warning">
+    ⚠️ 検索を実行すると、選択した検索サービスのページに移動するよ。
   </div>
+  <div>検索キーワードは選択した検索サービスに送信されるよ。</div>
 </footer>
 
 <script>
-const input = document.getElementById("searchInput");
-const form = document.getElementById("searchForm");
-const historySection = document.getElementById("historySection");
-const historyList = document.getElementById("historyList");
-const themeButton = document.getElementById("themeButton");
+const $ = id => document.getElementById(id);
 
-const HISTORY_KEY = "sy2-search-history";
-const THEME_KEY = "sy2-search-theme";
+const input = $("searchInput");
+const form = $("searchForm");
+const historySection = $("historySection");
+const historyList = $("historyList");
+const suggestionList = $("searchSuggestions");
+
+const HISTORY_KEY = "sy2-search-history-v2";
+const SETTINGS_KEY = "sy2-search-settings-v2";
+
+const defaults = {
+  theme:"light",
+  accent:"#3978d4",
+  background:"normal",
+  safe:true,
+  confirm:false,
+  privateMode:false,
+  autoDelete:"0",
+  animations:true
+};
+
+let settings = loadSettings();
+
+function loadSettings() {
+  try {
+    return {...defaults,...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")};
+  } catch {
+    return {...defaults};
+  }
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
+  } catch {}
+}
 
 function getHistory() {
   try {
     const data = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-    return Array.isArray(data) ? data.filter(item => typeof item === "string") : [];
+    if (!Array.isArray(data)) return [];
+
+    return data.map(item => {
+      if (typeof item === "string") {
+        return {term:item,time:Date.now()};
+      }
+      return item;
+    }).filter(item =>
+      item &&
+      typeof item.term === "string" &&
+      typeof item.time === "number"
+    );
   } catch {
     return [];
   }
 }
 
 function saveHistory(items) {
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 8)));
+  try {
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,8)));
+  } catch {}
+}
+
+function cleanHistory() {
+  const days = Number(settings.autoDelete);
+
+  if (!days) return;
+
+  const limit = Date.now() - days * 86400000;
+  saveHistory(getHistory().filter(item => item.time >= limit));
 }
 
 function addHistory(term) {
+  if (settings.privateMode) return;
+
   let items = getHistory();
-  items = items.filter(item => item !== term);
-  items.unshift(term);
+  items = items.filter(item => item.term !== term);
+  items.unshift({term,time:Date.now()});
   saveHistory(items);
-  renderHistory();
 }
 
 function renderHistory() {
   const items = getHistory();
-  historyList.replaceChildren();
 
+  historyList.replaceChildren();
   historySection.style.display = items.length ? "block" : "none";
 
-  items.forEach(term => {
+  items.forEach(item => {
     const li = document.createElement("li");
 
     const button = document.createElement("button");
     button.className = "history-term";
     button.type = "button";
-    button.textContent = term;
-    button.title = term;
+    button.textContent = item.term;
+    button.title = item.term;
 
-    button.addEventListener("click", () => {
-      input.value = term;
+    button.addEventListener("click",() => {
+      input.value = item.term;
       form.requestSubmit();
     });
 
     const remove = document.createElement("button");
     remove.className = "delete-history";
-    remove.type = "button";
     remove.textContent = "×";
-    remove.setAttribute("aria-label", term + "を削除");
+    remove.type = "button";
+    remove.setAttribute("aria-label","履歴を削除");
 
-    remove.addEventListener("click", () => {
-      saveHistory(getHistory().filter(item => item !== term));
+    remove.addEventListener("click",() => {
+      saveHistory(getHistory().filter(x => x.term !== item.term));
       renderHistory();
+      renderSuggestions();
     });
 
-    li.append(button, remove);
+    li.append(button,remove);
     historyList.appendChild(li);
   });
+
+  renderSuggestions();
 }
 
-form.addEventListener("submit", event => {
+function renderSuggestions() {
+  suggestionList.replaceChildren();
+
+  if (settings.privateMode) return;
+
+  const term = input.value.trim().toLowerCase();
+
+  getHistory()
+    .filter(item => !term || item.term.toLowerCase().includes(term))
+    .slice(0,8)
+    .forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.term;
+      suggestionList.appendChild(option);
+    });
+}
+
+input.addEventListener("input",renderSuggestions);
+
+const descriptions = {
+  google:"Googleはウェブ・画像・動画・ニュース・地図検索に対応しているよ。",
+  bing:"BingはMicrosoftが提供する検索サービスだよ。",
+  ddg:"DuckDuckGoはプライバシーを重視した検索サービスだよ。"
+};
+
+function updateEngineDescription() {
+  $("engineDescription").textContent = descriptions[$("engine").value];
+  $("engineInfo").textContent = descriptions[$("engine").value];
+}
+
+$("engine").addEventListener("change",updateEngineDescription);
+
+function makeSearchURL(term) {
+  const engine = $("engine").value;
+  const type = $("searchType").value;
+  const q = encodeURIComponent(term);
+
+  if (type === "maps") {
+    return "https://www.google.com/maps/search/?api=1&query=" + q;
+  }
+
+  let url = "";
+
+  if (engine === "google") {
+    url = "https://www.google.com/search?q=" + q;
+
+    const modes = {
+      image:"isch",
+      video:"vid",
+      news:"nws"
+    };
+
+    if (modes[type]) {
+      url += "&tbm=" + modes[type];
+    }
+
+    if (settings.safe) {
+      url += "&safe=active";
+    }
+  }
+
+  if (engine === "bing") {
+    const paths = {
+      web:"search",
+      image:"images/search",
+      video:"videos/search",
+      news:"news/search"
+    };
+
+    url = "https://www.bing.com/" + paths[type] + "?q=" + q;
+
+    if (settings.safe) {
+      url += "&adlt=strict";
+    }
+  }
+
+  if (engine === "ddg") {
+    url = "https://duckduckgo.com/?q=" + q;
+
+    const modes = {
+      image:"&ia=images&iax=images",
+      video:"&ia=videos&iax=videos",
+      news:"&ia=news"
+    };
+
+    if (modes[type]) {
+      url += modes[type];
+    }
+
+    if (settings.safe) {
+      url += "&kp=1";
+    }
+  }
+
+  return url;
+}
+
+form.addEventListener("submit",event => {
   event.preventDefault();
 
   const term = input.value.trim();
   if (!term) return;
 
-  addHistory(term);
+  if (settings.confirm) {
+    const accepted = confirm(
+      "検索サービスのページへ移動するよ。\n検索キーワードがそのサービスに送信されるよ。\n\n続ける？"
+    );
 
-  const url = "https://www.google.com/search?q=" + encodeURIComponent(term);
-  window.location.href = url;
+    if (!accepted) return;
+  }
+
+  addHistory(term);
+  renderHistory();
+
+  window.location.href = makeSearchURL(term);
 });
 
-document.getElementById("clearHistory").addEventListener("click", () => {
+$("clearHistory").addEventListener("click",() => {
   if (confirm("検索履歴をすべて削除する？")) {
     localStorage.removeItem(HISTORY_KEY);
     renderHistory();
   }
 });
 
-function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  themeButton.textContent = theme === "dark" ? "☀" : "☾";
-  localStorage.setItem(THEME_KEY, theme);
-}
+$("exportHistory").addEventListener("click",() => {
+  const blob = new Blob(
+    [JSON.stringify(getHistory(),null,2)],
+    {type:"application/json"}
+  );
 
-themeButton.addEventListener("click", () => {
-  const current = document.documentElement.dataset.theme || "light";
-  setTheme(current === "dark" ? "light" : "dark");
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "sy2-search-history.json";
+  a.click();
+  URL.revokeObjectURL(url);
 });
 
-const savedTheme = localStorage.getItem(THEME_KEY);
-setTheme(savedTheme === "dark" ? "dark" : "light");
+$("importHistory").addEventListener("click",() => {
+  $("importFile").click();
+});
 
+$("importFile").addEventListener("change",async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+
+    if (!Array.isArray(data)) {
+      throw new Error("invalid");
+    }
+
+    const imported = data.map(item => {
+      if (typeof item === "string") {
+        return {term:item,time:Date.now()};
+      }
+      return item;
+    }).filter(item =>
+      item &&
+      typeof item.term === "string" &&
+      item.term.length > 0
+    );
+
+    saveHistory([...imported,...getHistory()].slice(0,8));
+    cleanHistory();
+    renderHistory();
+    alert("履歴を読み込んだよ！");
+  } catch {
+    alert("ファイルを読み込めなかったよ。正しい履歴ファイルか確認してね。");
+  }
+
+  event.target.value = "";
+});
+
+function applyTheme() {
+  document.documentElement.dataset.theme = settings.theme;
+  $("themeButton").textContent = settings.theme === "dark" ? "☀" : "☾";
+}
+
+$("themeButton").addEventListener("click",() => {
+  settings.theme = settings.theme === "dark" ? "light" : "dark";
+  applyTheme();
+  saveSettings();
+});
+
+function applyAppearance() {
+  document.documentElement.style.setProperty("--accent",settings.accent);
+
+  const backgrounds = {
+    normal:["#f5f7fb","#151922"],
+    blue:["#eaf3ff","#101d32"],
+    green:["#edf8f0","#14251c"],
+    purple:["#f3efff","#21182f"],
+    gray:["#eeeeee","#202020"]
+  };
+
+  const pair = backgrounds[settings.background] || backgrounds.normal;
+  const dark = settings.theme === "dark";
+
+  document.documentElement.style.setProperty(
+    "--bg",
+    pair[dark ? 1 : 0]
+  );
+
+  document.body.classList.toggle("no-animation",!settings.animations);
+
+  $("accentColor").value = settings.accent;
+  $("background").value = settings.background;
+  $("safeSearch").checked = settings.safe;
+  $("confirmSearch").checked = settings.confirm;
+  $("privateMode").checked = settings.privateMode;
+  $("autoDelete").value = settings.autoDelete;
+  $("animations").checked = settings.animations;
+}
+
+function updateSettings() {
+  settings.accent = $("accentColor").value;
+  settings.background = $("background").value;
+  settings.safe = $("safeSearch").checked;
+  settings.confirm = $("confirmSearch").checked;
+  settings.privateMode = $("privateMode").checked;
+  settings.autoDelete = $("autoDelete").value;
+  settings.animations = $("animations").checked;
+
+  saveSettings();
+  applyAppearance();
+
+  if (settings.privateMode) {
+    historySection.style.display = "none";
+  } else {
+    renderHistory();
+  }
+}
+
+[
+  "accentColor",
+  "background",
+  "safeSearch",
+  "confirmSearch",
+  "privateMode",
+  "autoDelete",
+  "animations"
+].forEach(id => {
+  $(id).addEventListener("change",updateSettings);
+});
+
+$("settingsButton").addEventListener("click",() => {
+  const panel = $("settings");
+  panel.style.display = panel.style.display === "block" ? "none" : "block";
+});
+
+$("resetSettings").addEventListener("click",() => {
+  if (!confirm("設定を初期状態に戻す？")) return;
+
+  settings = {...defaults};
+  saveSettings();
+  applyTheme();
+  applyAppearance();
+});
+
+function updateClock() {
+  const now = new Date();
+
+  $("clock").textContent =
+    now.toLocaleDateString("ja-JP",{
+      year:"numeric",
+      month:"long",
+      day:"numeric",
+      weekday:"long"
+    }) + " " +
+    now.toLocaleTimeString("ja-JP");
+}
+
+cleanHistory();
+applyTheme();
+applyAppearance();
+updateEngineDescription();
+updateClock();
+setInterval(updateClock,1000);
 renderHistory();
 </script>
+
 </body>
 </html>
