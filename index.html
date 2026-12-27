@@ -741,10 +741,12 @@ function applyTheme() {
 
 $("themeButton").addEventListener("click",() => {
   settings.theme = settings.theme === "dark" ? "light" : "dark";
+
   applyTheme();
+  applyAppearance();
   saveSettings();
 });
-
+  
 function applyAppearance() {
   document.documentElement.style.setProperty("--accent",settings.accent);
 
